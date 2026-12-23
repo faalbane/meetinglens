@@ -25,11 +25,13 @@ struct AccessTests {
         #expect(access.allowsFolder)
     }
 
+    #if !APPSTORE
     @Test func aWrongKeyChangesNothing() {
-        let license = LicenseStore(product: .meetingLens, defaults: MemoryDefaults())
+        let license = LicenseStore.demo
         #expect(!license.activate("NEXTUP-LENS-0000-0000-0000"))
         #expect(!license.isPro)
     }
+    #endif
 }
 
 struct MeetingLinkTests {
@@ -55,6 +57,14 @@ struct MeetingLinkTests {
 
 @MainActor
 struct AppSettingsTests {
+    @Test func keepsAServiceThatVersionOneConnected() {
+        let defaults = MemoryDefaults()
+        #expect(AppSettings(defaults: defaults, standardMaker: .service).allowedHost == nil)
+        defaults.set("https://example.com/v1", forKey: "serviceAddress")
+        defaults.set("small", forKey: "serviceModel")
+        #expect(AppSettings(defaults: defaults, standardMaker: .service).allowedHost == "example.com")
+    }
+
     @Test func remembersEverything() {
         let defaults = MemoryDefaults()
         let first = AppSettings(defaults: defaults, standardMaker: .apple)
@@ -63,6 +73,7 @@ struct AppSettingsTests {
         first.maker = .service
         first.serviceAddress = "http://localhost:1234/v1"
         first.serviceModel = "small"
+        first.allowedHost = "example.com"
         first.makesNotesByItself = true
         first.language = "de_DE"
         first.microphone = "mic-1"
@@ -74,6 +85,7 @@ struct AppSettingsTests {
         let second = AppSettings(defaults: defaults, standardMaker: .highlights)
         #expect(second.maker == .service && second.serviceAddress == "http://localhost:1234/v1" && second.serviceModel == "small" && second.makesNotesByItself)
         #expect(second.language == "de_DE" && second.microphone == "mic-1" && second.folder?.path == "/tmp/notes" && second.retention == .quarter)
+        #expect(second.allowedHost == "example.com")
         #expect(!second.showsMenuBarIcon && second.hasSeenConsent && !second.hasSeenWelcome && second.triedMeetings == [meeting])
         second.microphone = nil
         second.folder = nil
@@ -87,6 +99,7 @@ struct AppSettingsTests {
         let keys = KeysInMemory()
         keys.save("very-secret", for: "openrouter.ai")
         settings.serviceModel = "small"
+        settings.allowedHost = "openrouter.ai"
         #expect(throws: Never.self) { try ModelChoice.model(for: "en_US", settings: settings, keys: keys) }
         #expect(!String(describing: defaults.dictionaryRepresentation()).contains("very-secret"))
     }
@@ -102,6 +115,10 @@ struct AppSettingsTests {
         #expect(problem()?.contains("not set up yet") == true)
         settings.serviceModel = "small"
         #expect(problem() == "openrouter.ai needs a key. Enter it in Settings.")
+        keys.save("key", for: "openrouter.ai")
+        #expect(problem()?.contains("not allowed MeetingLens to send your meetings to openrouter.ai") == true)
+        settings.allowedHost = "openrouter.ai"
+        #expect(problem() == nil)
         settings.serviceAddress = "http://example.com/v1"
         #expect(problem()?.contains("https") == true)
         settings.serviceAddress = "http://localhost:11434/v1"

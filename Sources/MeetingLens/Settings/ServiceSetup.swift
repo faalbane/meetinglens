@@ -13,6 +13,8 @@ final class ServiceSetup {
     var address: String { didSet { if address != oldValue { addressChanged() } } }
     var key: String { didSet { if key != oldValue { connection = .none } } }
     private(set) var connection = Connection.none
+    /// Waits for a yes, because the text of meetings would go to this service from now on.
+    var isAsking = false
 
     private let settings: AppSettings
     private let keys: any KeyStore
@@ -32,9 +34,32 @@ final class ServiceSetup {
     /// The host that gets the text of a meeting. Nil while the address is no good.
     var host: String? { try? ServiceAddress(address).host }
 
+    /// Asks the person first, unless the service is on this Mac or in the same building.
+    func connect() async {
+        if let place = try? ServiceAddress(address), !place.isNearby, place.host != settings.allowedHost {
+            isAsking = true
+        } else {
+            await open()
+        }
+    }
+
+    func allow() async {
+        settings.allowedHost = host
+        await open()
+    }
+
+    /// Takes the permission back and forgets the key.
+    func disconnect() {
+        if let host { try? keys.save("", for: host) }
+        key = ""
+        settings.allowedHost = nil
+        settings.serviceModel = ""
+        connection = .none
+    }
+
     /// Saves the address and the key and asks the service which models it has. That request holds the
     /// key and nothing else.
-    func connect() async {
+    private func open() async {
         connection = .connecting
         do {
             let place = try ServiceAddress(address)

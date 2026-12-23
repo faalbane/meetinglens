@@ -8,9 +8,9 @@ struct DemoModel: TextModel {
     func draft(_ request: ModelRequest) async throws -> NotesDraft {
         try await Task.sleep(for: .seconds(1.5))
         if let meeting = meeting(in: request), meeting.draft != NotesDraft() { return meeting.draft }
-        return NotesDraft(title: DemoTalk.title, summary: ["The new version is out and runs well. Before Thursday, the help pages need pictures and the website needs the price."],
-                          decisions: ["The price is $49, once"],
-                          actions: [Todo(text: "Add pictures to the help pages", owner: "Others", due: "Wednesday noon"), Todo(text: "Update the website with the price", owner: "You", due: "tonight"),
+        return NotesDraft(title: DemoTalk.title, summary: ["The new version is out and runs well. Before Thursday, the help pages need pictures and the website needs the time of the demo."],
+                          decisions: ["The demo is at ten in the morning and takes twenty minutes"],
+                          actions: [Todo(text: "Add pictures to the help pages", owner: "Others", due: "Wednesday noon"), Todo(text: "Update the website with the time of the demo", owner: "You", due: "tonight"),
                                     Todo(text: "Ask the print shop if Wednesday works for the printed guides", owner: "You")],
                           questions: ["What would cards with a link cost?"])
     }

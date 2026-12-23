@@ -1,0 +1,35 @@
+{
+  "identifier" : "6E1B7A42",
+  "nonRenewingSubscriptions" : [
+
+  ],
+  "products" : [
+    {
+      "displayPrice" : "49.00",
+      "familyShareable" : false,
+      "internalID" : "9C3D5F10",
+      "localizations" : [
+        {
+          "description" : "Notes and answers for every meeting",
+          "displayName" : "MeetingLens Pro",
+          "locale" : "en_US"
+        }
+      ],
+      "productID" : "co.nextuptechnologies.meetinglens.pro",
+      "referenceName" : "MeetingLens Pro",
+      "type" : "NonConsumable"
+    }
+  ],
+  "settings" : {
+    "_locale" : "en_US",
+    "_storefront" : "USA",
+    "_timeRate" : 0
+  },
+  "subscriptionGroups" : [
+
+  ],
+  "version" : {
+    "major" : 4,
+    "minor" : 0
+  }
+}

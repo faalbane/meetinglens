@@ -56,5 +56,7 @@
 	<string>MeetingLens connects to an AI service on your network only when you set one up in Settings.</string>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>MeetingLens turns what you say in a meeting into text on this Mac, and never saves the sound.</string>
+	<key>NSSpeechRecognitionUsageDescription</key>
+	<string>MeetingLens turns what is said in your meetings into text. That happens on this Mac.</string>
 </dict>
 </plist>

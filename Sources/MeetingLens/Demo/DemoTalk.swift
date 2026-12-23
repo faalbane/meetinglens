@@ -5,17 +5,17 @@ import Synchronization
 /// The conversation that is recorded in the demo. It goes on after a pause where it stopped.
 final class DemoTalk: Sendable {
     static let title = "Launch check-in"
-    static let ownNotes = "Keep the price simple\nAsk about the printed guides\nWho opens the booth?"
+    static let ownNotes = "Keep the demo short\nAsk about the printed guides\nWho opens the booth?"
 
     private static let lines = DemoMeeting.segments(in: """
         others 0:01 Morning! Did the new version go out last night?
         you 0:04 Yes, around nine. No crashes so far, and the sign-ups look normal.
         others 0:09 Great. What is left before Thursday?
-        you 0:12 Two things. The help pages still need pictures, and we have to decide on the price.
+        you 0:12 Two things. The help pages still need pictures, and we have to pick a time for the demo.
         others 0:19 I can do the pictures by Wednesday noon.
-        you 0:22 Perfect. For the price, I would keep it simple. Forty-nine dollars, once.
-        others 0:28 I like that. It is easy to explain, and nobody wants another subscription.
-        you 0:34 Good, then we agreed on forty-nine. I will update the website tonight.
+        you 0:22 Perfect. For the demo, I would keep it simple. Ten in the morning, twenty minutes.
+        others 0:28 I like that. Everybody is awake by then, and nobody misses lunch.
+        you 0:34 Good, then we agreed on ten. I will update the website tonight.
         others 0:39 One question. Do we have the printed guides for the event?
         you 0:43 Not yet. I will call the print shop after this and ask if Wednesday works.
         others 0:49 If it does not, we could hand out cards with a link instead.

@@ -10,7 +10,7 @@ enum Demo {
         let settings = AppSettings(defaults: MemoryDefaults(), standardMaker: .apple)
         settings.hasSeenWelcome = true
         settings.hasSeenConsent = true
-        let plan = Plan(license: LicenseStore(product: .meetingLens, defaults: MemoryDefaults()), settings: settings, isDemoOfPro: has("--pro"))
+        let plan = Plan(unlock: .demo, settings: settings, isDemoOfPro: has("--pro"))
         var talk = DemoTalk()
         return AppModel.Parts(
             settings: settings,

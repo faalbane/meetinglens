@@ -21,7 +21,13 @@ struct SettingsView: View {
                 Toggle("Show MeetingLens in the menu bar", isOn: $settings.showsMenuBarIcon)
                 LaunchAtLoginToggle()
             }
-            Section("MeetingLens Pro") { LicenseSection(license: model.plan.license) }
+            Section("MeetingLens Pro") {
+                #if APPSTORE
+                PurchaseSection(purchase: model.plan.unlock)
+                #else
+                LicenseSection(license: model.plan.unlock)
+                #endif
+            }
             Section { NextUpFooter() }
         }
         .formStyle(.grouped)
