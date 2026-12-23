@@ -25,6 +25,15 @@ struct PurchaseTests {
         #expect(await eventually { purchase.isPro })
     }
 
+    @Test func findsItLaterWhenTheStoreWasSlow() async {
+        let purchase = Purchase(shop: shop)
+        await purchase.findPrice()
+        #expect(!purchase.isPro)
+        shop.isOwned = true
+        await purchase.findPrice()
+        #expect(purchase.isPro)
+    }
+
     @Test func onlyARefundTurnsItOffAgain() async {
         shop.isOwned = true
         let purchase = Purchase(shop: shop)

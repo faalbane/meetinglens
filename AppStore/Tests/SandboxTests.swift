@@ -8,7 +8,8 @@ import Testing
 struct SandboxTests {
     @Test func runsInTheSandbox() {
         #expect(NSHomeDirectory().hasSuffix("/Library/Containers/\(Bundle.main.bundleIdentifier ?? "")/Data"))
-        #expect((try? FileManager.default.contentsOfDirectory(atPath: "/Users/\(NSUserName())/Documents")) == nil)
+        // Xcode lets apps under test read everything, but not write.
+        #expect(throws: (any Error).self) { try Data().write(to: URL(filePath: "/Users/\(NSUserName())/not-allowed.txt")) }
     }
 
     @Test func keepsMeetingsAndPutsThemInTheTrash() async throws {

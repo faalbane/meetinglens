@@ -100,5 +100,8 @@
     A PERSON'S OWN AI SERVICE
     In Settings, a person can enter the address and the key of an AI service they already use. The app sends nothing to it before they allow it in a window that names the service and says what is sent (guideline 5.1.2). There is no such question for a model that runs on the person's own Mac or network. We neither offer nor sell such a service, and the app is complete without one.
 
+    A LINK FROM ANOTHER APP
+    Our app Meeting Reminder can open MeetingLens with the title of a meeting that is about to start (meetinglens://). It only fills in the title. A recording starts when the person presses Start.
+
     PRIVACY
     No account, no analytics, no server of ours.

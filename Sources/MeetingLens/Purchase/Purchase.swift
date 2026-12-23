@@ -35,8 +35,10 @@ final class Purchase: ObservableObject {
 
     deinit { watch?.cancel() }
 
-    /// Asks for the price when it is about to be shown.
+    /// Asks for the price when it is about to be shown. At the start the store may have been too slow to
+    /// know about an earlier purchase, so this looks for it once more.
     func findPrice() async {
+        if await shop.owns() { return unlock() }
         guard price == nil else { return }
         await run(.asking) { self.price = try await self.shop.price() }
     }
