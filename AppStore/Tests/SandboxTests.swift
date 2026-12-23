@@ -1,5 +1,4 @@
 import Foundation
-import ServiceManagement
 import Testing
 @testable import MeetingLens
 
@@ -46,7 +45,9 @@ struct SandboxTests {
         #expect(keychain.key(for: host).isEmpty)
     }
 
-    @Test func mayOpenAtLogin() {
-        #expect(SMAppService.mainApp.status != .notFound)
+    @Test func mayOpenAtLogin() throws {
+        try LaunchAtLogin.set(true)
+        #expect(LaunchAtLogin.state != .off)
+        try LaunchAtLogin.set(false)
     }
 }

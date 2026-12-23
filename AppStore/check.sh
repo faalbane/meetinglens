@@ -34,8 +34,11 @@ echo "ok  starts for the first time"
 
 if [[ -d AppStore/Tests ]]; then
   if ! "${build[@]}" -destination platform=macOS test > build/tests.log 2>&1; then
-    grep -E "✘|error:|recorded an issue|Crash|SIG" build/tests.log | head -60 || true
     tail -30 build/tests.log
+    problems="$(grep -E "✘|error:|Crash|SIG" build/tests.log | cut -c1-300 | sort -u | head -40 || true)"
+    problems="${problems//'%'/%25}"
+    # GitHub shows this on the run's page, so nobody has to open the log.
+    echo "::error title=Tests inside the sandbox::${problems//$'\n'/%0A}"
     exit 1
   fi
   grep "Test run with" build/tests.log
