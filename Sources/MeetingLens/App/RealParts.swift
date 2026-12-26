@@ -7,7 +7,7 @@ extension AppModel.Parts {
         let keys = Keychain()
         return Self(
             settings: settings,
-            plan: Plan(license: LicenseStore(product: .meetingLens), settings: settings),
+            plan: Plan(unlock: .real, settings: settings),
             keys: keys,
             store: MeetingStore(folder: MeetingStore.standardFolder),
             recorder: Recorder(engine: { AppleSpeech(language: settings.language) }, source: { $0.realSource(microphone: settings.microphone) }),

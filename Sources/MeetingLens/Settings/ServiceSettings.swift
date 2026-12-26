@@ -17,8 +17,19 @@ struct ServiceSettings: View {
         HStack {
             state
             Spacer()
+            if isConnected { Button("Disconnect", action: setup.disconnect) }
             Button(isConnected ? "Connect again" : "Connect") { Task { await setup.connect() } }
                 .disabled(setup.connection == .connecting || setup.address.isBlank)
+        }
+        .alert("Send the text of your meetings to \(setup.host ?? "this service")?", isPresented: $setup.isAsking) {
+            Button("Allow") { Task { await setup.allow() } }
+            Button("Don't Allow", role: .cancel) {}
+        } message: {
+            Text("""
+                MeetingLens sends it when you ask for notes or ask a question, and after every meeting if you turn that on: the transcript, \
+                your own notes and your question. It never sends the sound. What this AI service does with the text is up to the service. \
+                You can disconnect it here at any time.
+                """)
         }
         if let models {
             Picker("Model", selection: $settings.serviceModel) {

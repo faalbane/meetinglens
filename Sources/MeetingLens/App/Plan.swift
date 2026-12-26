@@ -1,22 +1,22 @@
 import Combine
 import Foundation
 
-/// The license, and the free meetings that are used up.
+/// Whether Pro is on, and the free meetings that are used up.
 @MainActor @Observable
 final class Plan {
-    let license: LicenseStore
+    let unlock: Unlock
     private(set) var isPro: Bool
 
     private let settings: AppSettings
     @ObservationIgnored private var watch: AnyCancellable?
 
-    /// `isDemoOfPro`: shows Pro without a key, in the demo.
-    init(license: LicenseStore, settings: AppSettings, isDemoOfPro: Bool = false) {
-        self.license = license
+    /// `isDemoOfPro`: shows Pro without buying it, in the demo.
+    init(unlock: Unlock, settings: AppSettings, isDemoOfPro: Bool = false) {
+        self.unlock = unlock
         self.settings = settings
-        isPro = license.isPro || isDemoOfPro
-        watch = license.$plan.dropFirst().sink { [weak self] plan in
-            MainActor.assumeIsolated { self?.isPro = plan != nil || isDemoOfPro }
+        isPro = unlock.isPro || isDemoOfPro
+        watch = unlock.isProChanges.sink { [weak self] isPro in
+            MainActor.assumeIsolated { self?.isPro = isPro || isDemoOfPro }
         }
     }
 

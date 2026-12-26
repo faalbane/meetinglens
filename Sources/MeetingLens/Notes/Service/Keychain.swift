@@ -19,7 +19,12 @@ struct Keychain: KeyStore {
         }
     }
 
+    #if APPSTORE
+    /// Its own name. macOS would ask for a password before one version may read what the other has saved.
+    private let service = "MeetingLens AI service (App Store)"
+    #else
     private let service = "MeetingLens AI service"
+    #endif
 
     func key(for host: String) -> String {
         var query = query(for: host)

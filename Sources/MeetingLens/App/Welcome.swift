@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// The first launch: what the app does, and the two permissions it needs, each asked for by its own button.
+/// The first launch: what the app does, and why macOS is about to ask two questions.
 struct Welcome: View {
     @State var permissions: Permissions
     let start: () -> Void
@@ -10,18 +10,25 @@ struct Welcome: View {
             .init(symbol: "waveform", title: "Hears both sides", text: "You and the other people, in any app. No bot joins the call."),
             .init(symbol: "text.quote", title: "Speech becomes text on this Mac", text: "The sound is never saved."),
             .init(symbol: "hand.raised", title: "You decide what leaves it", text: "Nothing does, unless you connect an AI service of your own."),
-        ], button: "Get started", start: start) {
-            VStack(spacing: 0) {
-                PermissionRow(symbol: "mic", title: "Microphone", reason: "To write down what you say.", state: permissions.microphone,
-                              allow: permissions.askForMicrophone) { NSWorkspace.shared.open(SettingsPage.microphone) }
-                Divider().padding(.leading, 44)
-                PermissionRow(symbol: "speaker.wave.2", title: "Other people's voices", reason: "To write down what they say.", state: permissions.systemAudio,
-                              allow: permissions.askForSystemAudio) { NSWorkspace.shared.open(SettingsPage.systemAudio) }
+        ], button: "Continue", start: goOn) {
+            VStack(alignment: .leading, spacing: 8) {
+                Text("macOS asks you about two things:").foregroundStyle(Color.softText)
+                VStack(spacing: 0) {
+                    PermissionRow(symbol: "mic", title: "Microphone", reason: "To write down what you say.",
+                                  state: permissions.microphone, page: SettingsPage.microphone)
+                    Divider().padding(.leading, 44)
+                    PermissionRow(symbol: "speaker.wave.2", title: "Other people's voices", reason: "To write down what they say.",
+                                  state: permissions.systemAudio, page: SettingsPage.systemAudio)
+                }
+                .background(Color.card, in: .rect(cornerRadius: 12))
             }
-            .background(Color.card, in: .rect(cornerRadius: 12))
         }
         .tint(.you)
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in permissions.look() }
+    }
+
+    private func goOn() {
+        Task { if await permissions.ask() { start() } }
     }
 }
 
@@ -30,8 +37,8 @@ private struct PermissionRow: View {
     let title: String
     let reason: String
     let state: Permissions.State
-    let allow: () -> Void
-    let openSettings: () -> Void
+    /// Where to turn it on again.
+    let page: URL
 
     var body: some View {
         HStack(spacing: 12) {
@@ -42,10 +49,10 @@ private struct PermissionRow: View {
             }
             Spacer(minLength: 8)
             switch state {
-            case .notAsked: Button("Allow", action: allow).accessibilityLabel("Allow \(title)")
+            case .notAsked: EmptyView()
             case .asking: ProgressView().controlSize(.small)
             case .allowed: Label("Allowed", systemImage: "checkmark.circle.fill").foregroundStyle(Color.you)
-            case .refused: Button("Open Settings", action: openSettings)
+            case .refused: Button("Open Settings") { NSWorkspace.shared.open(page) }
             }
         }
         .padding(12)
@@ -71,21 +78,22 @@ final class Permissions {
     func look() {
         guard !isDemo, microphone != .asking else { return }
         microphone = Self.current
-        if systemAudio == .refused { askForSystemAudio() }
+        if systemAudio == .refused { Task { await ask(\.systemAudio, SystemAudioPermission.request) } }
     }
 
-    func askForMicrophone() {
-        ask(\.microphone, MicrophonePermission.request)
+    /// Lets macOS ask what nobody has answered yet. True when the person can go on: both are allowed,
+    /// or they have seen here what is missing.
+    func ask() async -> Bool {
+        guard microphone != .asking, systemAudio != .asking else { return false }
+        if microphone == .refused || systemAudio == .refused { return true }
+        if microphone == .notAsked { await ask(\.microphone, MicrophonePermission.request) }
+        if systemAudio == .notAsked { await ask(\.systemAudio, SystemAudioPermission.request) }
+        return microphone == .allowed && systemAudio == .allowed
     }
 
-    func askForSystemAudio() {
-        ask(\.systemAudio, SystemAudioPermission.request)
-    }
-
-    private func ask(_ which: ReferenceWritableKeyPath<Permissions, State>, _ request: @escaping @Sendable () async -> Bool) {
-        guard !isDemo else { return self[keyPath: which] = .allowed }
+    private func ask(_ which: ReferenceWritableKeyPath<Permissions, State>, _ request: @Sendable () async -> Bool) async {
         self[keyPath: which] = .asking
-        Task { self[keyPath: which] = await request() ? .allowed : .refused }
+        self[keyPath: which] = isDemo ? .allowed : await request() ? .allowed : .refused
     }
 
     private static var current: State {

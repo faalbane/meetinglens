@@ -12,7 +12,7 @@ struct ConsentView: View {
             Image(systemName: "person.2.wave.2").font(.system(size: 34)).foregroundStyle(Color.you).accessibilityHidden(true)
             VStack(spacing: 8) {
                 Text("Tell people you are taking notes").font(.title2.weight(.semibold))
-                Text("In some places everyone has to agree. Nobody in the call can see that MeetingLens is running, so it is up to you to say it.")
+                Text("Everyone in the call should know about it, and in some places they all have to agree. So say it before you start.")
                     .foregroundStyle(Color.softText).multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
             }
             Text(Self.message).font(.callout).textSelection(.enabled).fixedSize(horizontal: false, vertical: true)

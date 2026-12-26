@@ -24,6 +24,8 @@ final class AppSettings {
     /// The address and model of the person's own AI service. Its key is in the keychain.
     var serviceAddress: String { didSet { defaults.set(serviceAddress, forKey: "serviceAddress") } }
     var serviceModel: String { didSet { defaults.set(serviceModel, forKey: "serviceModel") } }
+    /// The AI service that the person has allowed to get the text of their meetings.
+    var allowedHost: String? { didSet { defaults.set(allowedHost, forKey: "allowedHost") } }
     var makesNotesByItself: Bool { didSet { defaults.set(makesNotesByItself, forKey: "makesNotesByItself") } }
 
     /// Such as `en_US`. Empty until the languages of this Mac are known.
@@ -32,7 +34,8 @@ final class AppSettings {
     var microphone: String? { didSet { defaults.set(microphone, forKey: "microphone") } }
     var shortcut: Shortcut? { didSet { defaults.set(shortcut.flatMap { try? JSONEncoder().encode($0) }, forKey: "shortcut") } }
 
-    var folder: URL? { didSet { defaults.set(folder?.path, forKey: "folder") } }
+    /// Where the copies of the meetings go.
+    var folder: URL? { didSet { ChosenFolder.save(folder, in: defaults) } }
     var retention: Retention { didSet { defaults.set(retention.rawValue, forKey: "retention") } }
     var showsMenuBarIcon: Bool { didSet { defaults.set(showsMenuBarIcon, forKey: "showsMenuBarIcon") } }
 
@@ -46,13 +49,17 @@ final class AppSettings {
     init(defaults: UserDefaults, standardMaker: Maker) {
         self.defaults = defaults
         maker = defaults.string(forKey: "maker").flatMap(Maker.init) ?? standardMaker
-        serviceAddress = defaults.string(forKey: "serviceAddress") ?? ServicePreset.openRouter.address
-        serviceModel = defaults.string(forKey: "serviceModel") ?? ""
+        let address = defaults.string(forKey: "serviceAddress") ?? ServicePreset.openRouter.address
+        let model = defaults.string(forKey: "serviceModel") ?? ""
+        serviceAddress = address
+        serviceModel = model
+        // Version 1.0 did not ask. A model was only saved there after pressing Connect, under a line that said where the text goes.
+        allowedHost = defaults.string(forKey: "allowedHost") ?? (model.isEmpty ? nil : try? ServiceAddress(address).host)
         makesNotesByItself = defaults.bool(forKey: "makesNotesByItself")
         language = defaults.string(forKey: "language") ?? ""
         microphone = defaults.string(forKey: "microphone")
         shortcut = defaults.data(forKey: "shortcut").flatMap { try? JSONDecoder().decode(Shortcut.self, from: $0) }
-        folder = defaults.string(forKey: "folder").map { URL(filePath: $0, directoryHint: .isDirectory) }
+        folder = ChosenFolder.load(from: defaults)
         retention = Retention(rawValue: defaults.integer(forKey: "retention")) ?? .forever
         showsMenuBarIcon = defaults.object(forKey: "showsMenuBarIcon") as? Bool ?? true
         hasSeenWelcome = defaults.bool(forKey: "hasSeenWelcome")

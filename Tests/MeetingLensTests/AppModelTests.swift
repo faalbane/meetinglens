@@ -14,7 +14,7 @@ struct AppModelTests {
         let time = time
         let model = AppModel(.init(
             settings: settings,
-            plan: Plan(license: LicenseStore(product: .meetingLens, defaults: MemoryDefaults()), settings: settings),
+            plan: Plan(unlock: .demo, settings: settings),
             keys: KeysInMemory(),
             store: store,
             recorder: Recorder(clock: time.meetingClock, engine: { FakeEngine(script) }) { speaker in
@@ -163,6 +163,24 @@ struct ServiceSetupTests {
         let setup = ServiceSetup(settings: settings, keys: keys)
         await setup.connect()
         #expect(settings.serviceModel == "small")
+    }
+
+    @Test func asksBeforeAnyTextCanGoToAService() async {
+        let setup = ServiceSetup(settings: settings, keys: keys)
+        setup.key = "secret"
+        await setup.connect()
+        #expect(setup.isAsking && setup.connection == .none && settings.allowedHost == nil)
+        #expect(keys.key(for: "openrouter.ai").isEmpty)
+    }
+
+    @Test func disconnectingForgetsThePermissionAndTheKey() {
+        keys.save("secret", for: "openrouter.ai")
+        settings.allowedHost = "openrouter.ai"
+        settings.serviceModel = "small"
+        let setup = ServiceSetup(settings: settings, keys: keys)
+        setup.disconnect()
+        #expect(setup.key.isEmpty && keys.key(for: "openrouter.ai").isEmpty)
+        #expect(settings.allowedHost == nil && settings.serviceModel.isEmpty && setup.connection == .none)
     }
 
     @Test func neverSendsAKeyToAnotherHost() {
