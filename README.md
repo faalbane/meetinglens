@@ -117,3 +117,53 @@ You need a Mac with Apple silicon, macOS 26 and Xcode 26.
     swift run MeetingLens --demo                                 # invented meetings, no permissions, nothing is saved
 
 [MIT license](LICENSE)
+
+---
+
+## Agent Onboarding & Contributor Reference
+
+> **Agent Quick Start:** Read this `README.md` before editing code. See `AGENTS.md` and `CLAUDE.md` for universal contributor norms.
+
+### Overview & Live Status
+- **Repository:** `faalbane/meetinglens` (Public, default branch `main`)
+- **Primary Stack:** Swift / Apple macOS or iOS, Shell scripts
+- **Live URLs / Domains:** Use only endpoints explicitly documented in this repository or its workflows (none fabricated).
+
+### Repository Map
+| Path | Role |
+|---|---|
+| `LICENSE` | Repository directory or file |
+| `Package.swift` | Swift Package Manager manifest |
+| `README.md` | Primary repository overview and agent onboarding |
+| `Resources` | Repository directory or file |
+| `SECURITY.md` | Documentation file |
+| `Sources` | Swift package source files |
+| `Tests` | Swift package test files |
+| `docs` | Project documentation and design notes |
+| `packaging` | Release packaging and smoke-check scripts |
+
+### Local Setup & Verification
+```bash
+swift build
+swift test
+packaging/release.sh --dry-run
+```
+
+### Environment & Secrets (Names Only)
+Never commit, print, echo, or paste real secret values.
+
+**GitHub Actions Secret Names:**
+- None currently configured in GitHub Actions secrets (`gh secret list` returned none).
+
+**Detected Environment Variable Names:**
+- None detected in top-level manifests or `.env.example`.
+
+### CI/CD, Deployment & Rollback
+- `ci.yml` (CI): triggers on push, pull_request.
+- **Rollback:** Never force-push `main`. Roll back by reverting the offending commit on `main` (`git revert --no-edit <sha> && git push origin main`).
+
+### Persistent State Guardrails & Contributor Rules
+- Never commit `.env` files, API keys, credentials, or production user data.
+- Keep persistent state outside deploy/build output directories when deploying to hosts or VMs.
+- Run local verification checks before pushing, and update this `README.md` whenever architecture, commands, workflows, or env/secret names change.
+- Keep documentation and user-facing text free of em dashes and en dashes.
